@@ -30,8 +30,8 @@ const fontMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Project Name",
-    template: "%s | Project Name",
+    default: "Maraki Furniture",
+    template: "%s | Maraki Furniture",
   },
   description: "Project description goes here.",
 };

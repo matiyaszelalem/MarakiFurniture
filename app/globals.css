@@ -22,50 +22,70 @@
 @layer base {
 
   :root {
-    /* ─── Surfaces & text (Now crisp, bright, and premium) ─── */
-    --background: 0 0% 100%;         /* Shifted to pure white to maximize breathing room */
-    --foreground: 171 91% 8%;        /* #022923 - Your deep brand green acts as the premium text color */
+    /* ─── Layout Base (High-contrast striking canvas with a deep bronze skeleton) ─── */
+    --background: 44 30% 98%;
+    /* Soft, warm cream-tinted canvas background */
+    --foreground: 42 40% 12%;
+    /* #2A2312 - Deep charcoal-bronze ink for elite readability */
 
-    --card: 160 5% 96%;              /* #F0F0F0 - Your light gray now beautifully frames content cards */
-    --card-foreground: 171 91% 8%;
+    --card: 44 20% 100%;
+    /* Crisp warm white for presentation cards */
+    --card-foreground: 42 40% 12%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 171 91% 8%;
+    --popover: 44 20% 100%;
+    --popover-foreground: 42 40% 12%;
 
-    --secondary: 167 33% 95%;        /* An ultra-soft mint-tinted gray for secondary elements */
-    --secondary-foreground: 167 33% 27%;
+    --secondary: 44 35% 94%;
+    /* Light golden-cream backdrop for clean layout panels */
+    --secondary-foreground: 42 40% 12%;
 
-    --muted: 167 20% 93%;            /* Soft, clean divider tone */
-    --muted-foreground: 167 15% 40%;
+    --muted: 42 15% 84%;
+    /* Smooth soft tan for secondary borders and dividers */
+    --muted-foreground: 42 20% 45%;
+    /* Clear subtext carrying a rich bronze undertone */
 
-    --subtle-foreground: 167 10% 55%;
+    --subtle-foreground: 42 12% 60%;
 
-    --border: 167 15% 90%;           
-    --input: 167 15% 90%;
+    --border: 44 20% 88%;
+    --input: 44 20% 88%;
     --radius: 0.65rem;
 
-    /* ─── Brand Accents (Promoted the lighter green to main Primary) ─── */
-    --primary: 167 33% 27%;          /* #2E5B51 - The lighter green you love is now the star of the show */
-    --primary-foreground: 0 0% 100%; /* Keeps crisp white text contrast on buttons */
-    --primary-dark: 167 35% 20%;     /* Richer, deeper green strictly reserved for button hover states */
-    --primary-light: 167 30% 93%;    /* An ultra-light, refreshing mint for subtle accents/background highlights */
-    --ring: 167 33% 27%;
+    /* ─── Main Brand Color Anchor (Vibrant Amber/Gold) ─── */
+    --primary: 44 100% 52%;
+    /* #FFBE0B - High-vibrancy, hyper-energetic golden core */
+    --primary-foreground: 42 40% 12%;
+    /* Deep bronze ink over yellow to guarantee flawless WCAG contrast */
+    --primary-dark: 40 95% 40%;
+    /* Rich, deep amber variant for elegant hover states */
+    --primary-light: 44 100% 78%;
+    /* Luminous pastel gold highlight for badges and subtle tags */
+    --ring: 44 100% 52%;
 
-    --accent: 167 33% 27%;
-    --accent-foreground: 0 0% 100%;
+    /* ─── Complementary Accent Color (Deep Charcoal Bronze) ─── */
+    --accent: 42 40% 12%;
+    /* #2A2312 - Deep signature bronze serving as a heavy visual anchor */
+    --accent-foreground: 44 100% 52%;
+    /* High-impact golden text pop over dark bronze elements */
 
-    /* ─── Status colors ─── */
-    --destructive: 0 75% 59%;        
+    /* ─── Status Colors ─── */
+    --success: 142 60% 36%;
+    /* Vibrant forest emerald that keys perfectly into warm tones */
+    --success-foreground: 0 0% 100%;
+    --warning: 44 100% 52%;
+    /* Synced with your bold brand yellow for seamless attention flags */
+    --info: 210 65% 48%;
+    /* Sharp slate blue for neutral utility callouts */
+    --destructive: 12 75% 46%;
+    /* Warm terracotta red for context-aware delete and error states */
     --destructive-foreground: 0 0% 98%;
-    --success: 71 80% 50%;           /* #BFE619 - Your lime green pops perfectly against the clean white/gray layout */
-    --warning: 39 100% 45%;          
-    --info: 215 86% 57%;             
 
-    /* ─── Dark "ink" surfaces ─── */
-    --ink: 171 91% 8%;               /* #022923 - Deepest brand green */
-    --ink-soft: 171 70% 12%;
-    --ink-card: 171 50% 15%;          
-    --ink-border: 171 40% 22%;
+    /* ─── Dark "ink" surfaces — Premium dark mode components ─── */
+    --ink: 42 40% 12%;
+    /* #2A2312 - Solid signature dark layout sections */
+    --ink-soft: 42 35% 16%;
+    --ink-card: 42 30% 20%;
+    /* Perfectly calibrated dark mode card layers */
+    --ink-border: 42 20% 28%;
   }
 
   /* ─── Base resets ─── */
@@ -183,11 +203,11 @@
    View Transition keyframes (next-view-transitions)
    ═══════════════════════════════════════════════════════════════════════════ */
 ::view-transition-old(root) {
-  animation: 250ms cubic-bezier(0.25, 0.1, 0.25, 1) both page-exit;
+  animation: 100ms cubic-bezier(0.25, 0.1, 0.25, 1) both page-exit;
 }
 
 ::view-transition-new(root) {
-  animation: 350ms cubic-bezier(0.25, 0.1, 0.25, 1) both page-enter;
+  animation: 100ms cubic-bezier(0.25, 0.1, 0.25, 1) both page-enter;
 }
 
 @keyframes page-exit {
@@ -195,6 +215,7 @@
     opacity: 1;
     transform: translateY(0);
   }
+
   to {
     opacity: 0;
     transform: translateY(-8px);
@@ -206,6 +227,7 @@
     opacity: 0;
     transform: translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -217,6 +239,7 @@
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
   }
@@ -224,9 +247,12 @@
 
 /* Subtle floating animation for decorative elements */
 @keyframes float {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-6px);
   }
@@ -236,6 +262,7 @@
    Accessibility: Reduced Motion
    ═══════════════════════════════════════════════════════════════════════════ */
 @media (prefers-reduced-motion: reduce) {
+
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
