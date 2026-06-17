@@ -2,11 +2,13 @@
 
 import { useState } from 'react'
 import { MapPin, Phone, Mail, ChevronDown, CheckCircle2, Loader2 } from 'lucide-react'
+import { useLanguage } from '@/lib/context/LanguageContext'
 
 export function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const { t, language } = useLanguage()
 
   const validate = (form: HTMLFormElement): boolean => {
     const data = new FormData(form)
@@ -17,17 +19,17 @@ export function Contact() {
     const message = (data.get('message') as string)?.trim()
     const subject = data.get('subject') as string
 
-    if (!name || name.length < 2) newErrors.name = 'Name must be at least 2 characters'
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) newErrors.email = 'Please enter a valid email'
-    if (!subject) newErrors.subject = 'Please select a subject'
-    if (!message || message.length < 10) newErrors.message = 'Message must be at least 10 characters'
-    if (message && message.length > 2000) newErrors.message = 'Message must be under 2000 characters'
+    if (!name || name.length < 2) newErrors.name = t('contact.form.validation.name')
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) newErrors.email = t('contact.form.validation.email')
+    if (!subject) newErrors.subject = t('contact.form.validation.subject')
+    if (!message || message.length < 10) newErrors.message = t('contact.form.validation.message')
+    if (message && message.length > 2000) newErrors.message = t('contact.form.validation.message')
 
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const form = e.currentTarget
 
@@ -35,11 +37,36 @@ export function Contact() {
 
     setIsSubmitting(true)
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false)
+    try {
+      const data = new FormData(form)
+      const body = {
+        name: data.get("name"),
+        email: data.get("email"),
+        phone: data.get("phone"),
+        subject: data.get("subject"),
+        message: data.get("message"),
+        website: data.get("website"),  // honeypot
+      }
+
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      })
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}))
+        setErrors({ submit: err.error ?? "Something went wrong." })
+        setIsSubmitting(false)
+        return
+      }
+
       setIsSuccess(true)
-    }, 1500)
+    } catch {
+      setErrors({ submit: "Network error. Please try again." })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const resetForm = () => {
@@ -48,7 +75,7 @@ export function Contact() {
   }
 
   return (
-    <section id="contact" className="w-full bg-card px-6 py-24 sm:py-32">
+    <section id="contact" className="w-full bg-card px-6 py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[1200px]">
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:gap-12">
 
@@ -56,15 +83,19 @@ export function Contact() {
           <div className="lg:col-span-5">
             <div className="section-header">
               <span className="section-heading-eyebrow inline-block">
-                CONTACT
+                {t('contact.eyebrow')}
               </span>
               <h2 className="mt-4 max-w-[380px] section-heading-display" style={{ fontSize: 'clamp(28px, 4vw, 40px)', letterSpacing: '-1px' }}>
-                Let&apos;s build something <span className="text-primary">together.</span>
+                {language === 'am' ? (
+                  <>ቦታዎን እናስውብ<span className="text-primary">።</span></>
+                ) : (
+                  <>Let&apos;s furnish your <span className="text-primary">space.</span></>
+                )}
               </h2>
             </div>
 
             <p className="mb-10 mt-4 font-sans text-[15px] leading-[1.8] text-muted-foreground">
-              Have a question about our platform, need a custom plan, or just want to say hello? We&apos;d love to hear from you.
+              {t('contact.description')}
             </p>
 
             <div className="flex flex-col gap-5">
@@ -74,8 +105,8 @@ export function Contact() {
                   <MapPin size={18} strokeWidth={1.5} className="text-primary" />
                 </div>
                 <div className="flex flex-col pt-0.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[2px] text-muted-foreground">ADDRESS</span>
-                  <span className="mt-1 font-sans text-[14px] font-medium text-foreground">Bole Bulbula, Addis Abeba, Ethiopia</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[2px] text-muted-foreground">{t('contact.showroomTitle')}</span>
+                  <span className="mt-1 font-sans text-[14px] font-medium text-foreground">{t('contact.showroomAddress')}</span>
                 </div>
               </div>
 
@@ -85,8 +116,8 @@ export function Contact() {
                   <Phone size={18} strokeWidth={1.5} className="text-primary" />
                 </div>
                 <div className="flex flex-col pt-0.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[2px] text-muted-foreground">PHONE</span>
-                  <span className="mt-1 font-sans text-[14px] font-medium text-foreground">+251 911 000 0000</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[2px] text-muted-foreground">{t('contact.phone')}</span>
+                  <span className="mt-1 font-sans text-[14px] font-medium text-foreground">+251 911 23 4567</span>
                 </div>
               </div>
 
@@ -96,8 +127,8 @@ export function Contact() {
                   <Mail size={18} strokeWidth={1.5} className="text-primary" />
                 </div>
                 <div className="flex flex-col pt-0.5">
-                  <span className="font-mono text-[10px] uppercase tracking-[2px] text-muted-foreground">EMAIL</span>
-                  <span className="mt-1 font-sans text-[14px] font-medium text-foreground">hello@marakifurniture.com</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[2px] text-muted-foreground">{t('contact.email')}</span>
+                  <span className="mt-1 font-sans text-[14px] font-medium text-foreground">info@marakifurniture.com</span>
                 </div>
               </div>
             </div>
@@ -113,16 +144,16 @@ export function Contact() {
                     <CheckCircle2 size={36} className="text-primary" />
                   </div>
                   <h3 className="font-heading text-[20px] font-semibold text-foreground">
-                    Message sent!
+                    {t('contact.form.successHeader')}
                   </h3>
                   <p className="mt-2 font-sans text-[14px] text-muted-foreground">
-                    We&apos;ll be in touch within 24 hours.
+                    {t('contact.form.successDesc')}
                   </p>
                   <button
                     onClick={resetForm}
                     className="mt-6 font-sans text-[14px] font-semibold text-primary transition-colors hover:text-primary-dark"
                   >
-                    Send another message →
+                    {t('contact.form.resetBtn')}
                   </button>
                 </div>
               ) : (
@@ -135,7 +166,7 @@ export function Contact() {
                   {/* Row 1 */}
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div className="flex flex-col">
-                      <label htmlFor="contact-name" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">Full Name</label>
+                      <label htmlFor="contact-name" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">{t('contact.form.nameLabel')}</label>
                       <input
                         id="contact-name"
                         name="name"
@@ -147,7 +178,7 @@ export function Contact() {
                       {errors.name && <p className="mt-1 font-sans text-[12px] text-destructive">{errors.name}</p>}
                     </div>
                     <div className="flex flex-col">
-                      <label htmlFor="contact-email" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">Email Address</label>
+                      <label htmlFor="contact-email" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">{t('contact.form.emailLabel')}</label>
                       <input
                         id="contact-email"
                         name="email"
@@ -163,7 +194,7 @@ export function Contact() {
                   {/* Row 2 */}
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div className="flex flex-col">
-                      <label htmlFor="contact-phone" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">Phone Number</label>
+                      <label htmlFor="contact-phone" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">{t('contact.form.phoneLabel')}</label>
                       <input
                         id="contact-phone"
                         name="phone"
@@ -173,7 +204,7 @@ export function Contact() {
                       />
                     </div>
                     <div className="flex flex-col">
-                      <label htmlFor="contact-subject" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">Subject</label>
+                      <label htmlFor="contact-subject" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">{t('contact.form.subjectLabel')}</label>
                       <div className="relative">
                         <select
                           id="contact-subject"
@@ -182,12 +213,12 @@ export function Contact() {
                           defaultValue=""
                           className="w-full appearance-none rounded-[8px] border border-border bg-background px-4 py-3 font-sans text-[15px] text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/12"
                         >
-                          <option value="" disabled>Select a subject</option>
-                          <option value="general">General Inquiry</option>
-                          <option value="sales">Sales</option>
-                          <option value="support">Technical Support</option>
-                          <option value="partnership">Partnership</option>
-                          <option value="other">Other</option>
+                          <option value="" disabled>{t('contact.form.subjectPlaceholder')}</option>
+                          <option value="general">{t('contact.form.subjects.general')}</option>
+                          <option value="custom">{t('contact.form.subjects.custom')}</option>
+                          <option value="showroom">{t('contact.form.subjects.showroom')}</option>
+                          <option value="corporate">{t('contact.form.subjects.corporate')}</option>
+                          <option value="other">{t('contact.form.subjects.other')}</option>
                         </select>
                         <ChevronDown size={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
                       </div>
@@ -197,14 +228,14 @@ export function Contact() {
 
                   {/* Row 3 */}
                   <div className="flex flex-col">
-                    <label htmlFor="contact-message" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">Message</label>
+                    <label htmlFor="contact-message" className="mb-1.5 font-sans text-[13px] font-medium text-foreground">{t('contact.form.messageLabel')}</label>
                     <textarea
                       id="contact-message"
                       name="message"
                       rows={4}
                       required
                       maxLength={2000}
-                      placeholder="Tell us about your project..."
+                      placeholder={t('contact.form.messagePlaceholder')}
                       className="resize-none rounded-[8px] border border-border bg-background px-4 py-3 font-sans text-[15px] text-foreground placeholder:text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/12"
                     />
                     {errors.message && <p className="mt-1 font-sans text-[12px] text-destructive">{errors.message}</p>}
@@ -213,23 +244,94 @@ export function Contact() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="btn-primary mt-2 w-full py-[14px] disabled:opacity-80"
+                    className="btn-primary mt-2 w-full py-[14px] disabled:opacity-80 animate-all"
                   >
                     {isSubmitting ? (
                       <>
                         <Loader2 size={18} className="mr-2 animate-spin" />
-                        Sending...
+                        {t('contact.form.sendingBtn')}
                       </>
                     ) : (
-                      'Send Message →'
+                      t('contact.form.sendBtn')
                     )}
                   </button>
+                  {errors.submit && <p className="mt-2 font-sans text-[12px] text-destructive">{errors.submit}</p>}
                 </form>
               )}
 
             </div>
           </div>
 
+        </div>
+
+        {/* Showroom Location Map Section */}
+        <div className="mt-20 sm:mt-24">
+          <div className="mb-8">
+            <span className="section-heading-eyebrow">{t('contact.visitUs')}</span>
+            <h3 className="mt-4 section-heading-display" style={{ fontSize: 'clamp(24px, 3vw, 36px)' }}>
+              {language === 'am' ? (
+                <>በማሳያ ክፍላችን <span className="text-primary">ያግኙን</span></>
+              ) : (
+                <>Find us at our <span className="text-primary">showroom</span></>
+              )}
+            </h3>
+          </div>
+          
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 items-start">
+            {/* Map */}
+            <div className="card card-base overflow-hidden h-[400px] lg:h-[500px]">
+              <iframe
+                title="Maraki Furniture Showroom Location"
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3939.7484647876434!2d38.79476!3d9.03778!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b85f5a5a5a5a5%3A0x5a5a5a5a5a5a5a5a!2sBole%20Road%2C%20Addis%20Ababa%2C%20Ethiopia!5e0!3m2!1sen!2sus!4v1686000000000"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="w-full h-full"
+              />
+            </div>
+
+            {/* Info Cards */}
+            <div className="space-y-6">
+              <div className="card card-base p-6 sm:p-8">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <MapPin size={20} className="text-primary" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h4 className="font-heading text-[16px] font-semibold text-foreground mb-1">{t('contact.showroomTitle')}</h4>
+                    <p className="font-sans text-[14px] text-muted-foreground leading-relaxed">{t('contact.showroomAddress')}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="card card-base p-6 sm:p-8">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <Phone size={20} className="text-primary" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h4 className="font-heading text-[16px] font-semibold text-foreground mb-1">{t('contact.phone')}</h4>
+                    <p className="font-sans text-[14px] text-muted-foreground leading-relaxed">+251 911 234 567<br /><span className="text-sm">{t('contact.hours')}</span></p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="card card-base p-6 sm:p-8">
+                <div className="flex items-start gap-4">
+                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <Mail size={20} className="text-primary" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <h4 className="font-heading text-[16px] font-semibold text-foreground mb-1">Email</h4>
+                    <p className="font-sans text-[14px] text-muted-foreground leading-relaxed">info@marakifurniture.com<br /><span className="text-sm">{t('contact.responseTime')}</span></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

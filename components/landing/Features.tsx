@@ -1,86 +1,59 @@
-import {
-  Zap,
-  Shield,
-  BarChart2,
-  Globe,
-  Layers,
-  Clock,
-  Lock,
-  Cpu,
-  Headphones,
-} from 'lucide-react'
+'use client'
 
-const featuresData = [
-  {
-    title: 'Lightning Fast',
-    description: 'Sub-second response times with edge-deployed infrastructure across 200+ global PoPs.',
-    icon: Zap,
-  },
-  {
-    title: 'Enterprise Security',
-    description: 'SOC 2 Type II compliant with end-to-end encryption and role-based access controls.',
-    icon: Shield,
-  },
-  {
-    title: 'Advanced Analytics',
-    description: 'Real-time dashboards, custom reports, and actionable insights to drive growth.',
-    icon: BarChart2,
-  },
-  {
-    title: 'Global CDN',
-    description: 'Content delivered from the nearest edge node for instant load times worldwide.',
-    icon: Globe,
-  },
-  {
-    title: 'Composable APIs',
-    description: 'RESTful and GraphQL APIs designed for extensibility and seamless integrations.',
-    icon: Layers,
-  },
-  {
-    title: '99.99% Uptime',
-    description: 'Multi-region failover with automated health checks and zero-downtime deployments.',
-    icon: Clock,
-  },
-  {
-    title: 'Access Control',
-    description: 'Granular permissions with SSO, MFA, and audit logging out of the box.',
-    icon: Lock,
-  },
-  {
-    title: 'AI-Powered',
-    description: 'Built-in machine learning models for content recommendations and anomaly detection.',
-    icon: Cpu,
-  },
-  {
-    title: '24/7 Support',
-    description: 'Dedicated account managers and priority support for enterprise customers.',
-    icon: Headphones,
-  },
+import {
+  Hammer,
+  TreePine,
+  Palette,
+  Truck,
+  Store,
+  Lightbulb,
+  ShieldCheck,
+  Sparkles,
+  Building2,
+} from 'lucide-react'
+import { useLanguage } from '@/lib/context/LanguageContext'
+
+const featuresKeys = [
+  { key: 'handcrafted', icon: Hammer },
+  { key: 'sustainable', icon: TreePine },
+  { key: 'custom', icon: Palette },
+  { key: 'delivery', icon: Truck },
+  { key: 'showroom', icon: Store },
+  { key: 'consultation', icon: Lightbulb },
+  { key: 'guarantee', icon: ShieldCheck },
+  { key: 'heritage', icon: Sparkles },
+  { key: 'bulk', icon: Building2 },
 ]
 
 export function Features() {
+  const { t, language } = useLanguage()
+
   return (
-    <section id="features" className="w-full bg-background px-6 py-24 sm:py-32">
+    <section id="features" className="w-full bg-background px-6 py-16 sm:py-20">
       <div className="mx-auto w-full max-w-[1200px]">
         {/* Section Header */}
         <div className="section-header mb-16 flex flex-col items-center text-center">
           <span className="section-heading-eyebrow">
-            FEATURES
+            {t('features.eyebrow')}
           </span>
           <h2 className="section-heading-display">
-            Everything you need to{' '}
-            <br className="hidden sm:block" />
-            <span className="text-primary">build & scale.</span>
+            {language === 'am' ? (
+              <>ለዘመናዊ አኗኗር የሚሆን<br className="hidden sm:block" /><span className="text-primary"> የባለሙያ የቤት ዕቃዎች።</span></>
+            ) : (
+              <>Artisan furniture{' '}
+              <br className="hidden sm:block" />
+              <span className="text-primary">made for modern living.</span></>
+            )}
           </h2>
           <p className="mt-4 max-w-[480px] font-sans text-[15px] leading-[1.8] text-muted-foreground">
-            A complete toolkit for modern teams — from development to deployment and beyond.
+            {t('features.description')}
           </p>
         </div>
 
         {/* Features Grid */}
         <div className="animate-cards grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featuresData.map((feature, i) => {
-            const Icon = feature.icon
+          {featuresKeys.map((item, i) => {
+            const Icon = item.icon
             return (
               <div
                 key={i}
@@ -95,10 +68,10 @@ export function Features() {
                   />
                 </div>
                 <h3 className="mt-4 font-heading text-[15px] font-semibold text-foreground">
-                  {feature.title}
+                  {t(`features.${item.key}.title`)}
                 </h3>
                 <p className="mt-2 font-sans text-[13px] leading-[1.7] text-muted-foreground">
-                  {feature.description}
+                  {t(`features.${item.key}.desc`)}
                 </p>
               </div>
             )

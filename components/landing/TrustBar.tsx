@@ -1,40 +1,60 @@
+'use client'
+
+import { useLanguage } from '@/lib/context/LanguageContext'
+import { useCompanies } from '@/lib/hooks/useCompanies'
+
 export function TrustBar() {
-  const companies = [
-    'ACME CORP',
-    'GLOBEX',
-    'STARK INDUSTRIES',
-    'WAYNE ENTERPRISES',
-    'UMBRELLA CO',
-    'CYBERDYNE',
-  ]
+  const { t } = useLanguage()
+  const { companies, loading } = useCompanies()
 
   return (
-    <section className="trust-bar w-full border-b border-border/60 bg-background px-6 py-12 sm:py-14 overflow-hidden">
+    <section className="trust-bar w-full border-b border-border/60 bg-background px-6 py-16 sm:py-20 overflow-hidden">
       <div className="mx-auto flex max-w-[1200px] flex-col items-center">
-        <h2 className="mb-8 sm:mb-10 text-center font-mono text-[10px] uppercase tracking-[4px] text-muted-foreground">
-          Trusted by Industry-Leading Companies
-        </h2>
+        {/* Section Header - Consistent with other sections */}
+        <div className="section-header mb-12 sm:mb-16 flex flex-col items-center text-center w-full">
+          <span className="section-heading-eyebrow">
+            {t('trust.eyebrow')}
+          </span>
+          <h2 className="section-heading-display max-w-[600px]">
+            Trusted by
+            <br className="hidden sm:block" />
+            <span className="text-primary"> industry leaders</span>
+          </h2>
+          <p className="mt-4 max-w-[480px] font-sans text-[15px] leading-[1.8] text-muted-foreground">
+            {t('trust.description')}
+          </p>
+        </div>
 
-        {/* Desktop: Static Flex Grid | Mobile: Marquee */}
-        <div className="relative flex w-full max-w-[1000px] overflow-hidden lg:justify-center">
-          <div className="flex w-max min-w-full animate-marquee items-center justify-around gap-12 lg:animate-none lg:justify-between lg:gap-8 lg:w-full">
-            {companies.map((name, i) => (
-              <span
-                key={`group1-${i}`}
-                className="whitespace-nowrap font-heading text-[15px] font-bold uppercase tracking-[2px] text-foreground/25 transition-all duration-200 hover:text-foreground/60 sm:text-[16px]"
-              >
-                {name}
-              </span>
-            ))}
-            {/* Duplicated for mobile marquee seamless loop (hidden on lg) */}
-            {companies.map((name, i) => (
-              <span
-                key={`group2-${i}`}
-                className="whitespace-nowrap font-heading text-[15px] font-bold uppercase tracking-[2px] text-foreground/25 transition-all duration-200 hover:text-foreground/60 sm:text-[16px] lg:hidden"
-              >
-                {name}
-              </span>
-            ))}
+        {/* Companies Grid - Desktop: Static | Mobile: Marquee */}
+        <div className="relative flex w-full max-w-[1100px] overflow-hidden lg:justify-center">
+          <div className="flex w-max min-w-full animate-marquee items-center justify-around gap-16 lg:animate-none lg:justify-between lg:gap-12 lg:w-full">
+            {loading ? (
+              <p className="text-muted-foreground">Loading partners...</p>
+            ) : (
+              <>
+                {companies.map((company) => (
+                  <div
+                    key={`group1-${company.id}`}
+                    className="flex items-center justify-center whitespace-nowrap"
+                  >
+                    <span className="font-heading text-[14px] font-semibold uppercase tracking-[1.5px] text-foreground/35 transition-all duration-300 hover:text-primary hover:scale-110">
+                      {company.name}
+                    </span>
+                  </div>
+                ))}
+                {/* Duplicated for mobile marquee seamless loop (hidden on lg) */}
+                {companies.map((company) => (
+                  <div
+                    key={`group2-${company.id}`}
+                    className="flex items-center justify-center whitespace-nowrap lg:hidden"
+                  >
+                    <span className="font-heading text-[14px] font-semibold uppercase tracking-[1.5px] text-foreground/35 transition-all duration-300 hover:text-primary hover:scale-110">
+                      {company.name}
+                    </span>
+                  </div>
+                ))}
+              </>
+            )}
           </div>
         </div>
       </div>

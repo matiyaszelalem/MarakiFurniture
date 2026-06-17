@@ -12,6 +12,25 @@
    That's it — every component and utility class derives from these.
    ═══════════════════════════════════════════════════════════════════════════ */
 
+/* ─────────────────────────────────────────────────────────────────────────
+   Amharic Custom Fonts
+   ───────────────────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'Zemenay';
+  src: url('/fonts/Zemenay-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Meaza';
+  src: url('/fonts/Meaza-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -86,6 +105,18 @@
     --ink-card: 42 30% 20%;
     /* Perfectly calibrated dark mode card layers */
     --ink-border: 42 20% 28%;
+
+    /* ─── Amharic Font Variables (defaults to English) ─── */
+    --font-display-amharic: var(--font-display);
+    --font-mono-amharic: var(--font-mono);
+    --font-sans-amharic: var(--font-sans);
+  }
+
+  /* ─── Amharic Language Specific Fonts ─── */
+  html[lang="am"] {
+    --font-display-amharic: 'Zemenay', var(--font-display);
+    --font-mono-amharic: 'Meaza', var(--font-mono);
+    --font-sans-amharic: 'Google Sans', var(--font-sans);
   }
 
   /* ─── Base resets ─── */
@@ -220,6 +251,39 @@
     opacity: 0;
     transform: translateY(-8px);
   }
+}
+/* ═══════════════════════════════════════════════════════════════════════════
+   Language-Specific Font Application (Amharic)
+   ═══════════════════════════════════════════════════════════════════════════ */
+html[lang="am"] {
+  font-family: 'Google Sans', var(--font-sans);
+}
+
+html[lang="am"] .font-display,
+html[lang="am"] .font-heading {
+  font-family: 'Zemenay', var(--font-display);
+}
+
+html[lang="am"] .font-mono {
+  font-family: 'Meaza', var(--font-mono);
+}
+
+/* Customize Google Sans size for Amharic body text */
+html[lang="am"] body {
+  font-size: 0.975rem;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Hero Scroll Indicator Animation
+   ═══════════════════════════════════════════════════════════════════════════ */
+@keyframes scroll-bounce {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(6px); opacity: 1; }
+}
+
+.hero-scroll-indicator .scroll-chevron div {
+  animation: scroll-bounce 1.8s ease-in-out infinite;
 }
 
 @keyframes page-enter {

@@ -1,4 +1,7 @@
-import Link from 'next/link'
+'use client'
+
+import { Link } from 'next-view-transitions'
+import { useLanguage } from '@/lib/context/LanguageContext'
 
 /* ─── Social SVG Icons ─── */
 function TwitterIcon({ className }: { className?: string }) {
@@ -37,95 +40,95 @@ function YoutubeIcon({ className }: { className?: string }) {
   )
 }
 
-/* ─── Link Data ─── */
-const productLinks = [
-  { href: '#features', label: 'Features' },
-  { href: '#pricing', label: 'Pricing' },
-  { href: '#testimonials', label: 'Testimonials' },
-  { href: '#', label: 'Changelog' },
-]
-
-const companyLinks = [
-  { href: '#', label: 'About Us' },
-  { href: '#contact', label: 'Contact' },
-  { href: '#', label: 'Careers' },
-  { href: '#', label: 'Blog' },
-]
-
-const legalLinks = [
-  { href: '#', label: 'Privacy Policy' },
-  { href: '#', label: 'Terms of Service' },
-  { href: '#', label: 'Cookie Policy' },
-]
-
 /* ═══════════════════════════════════════════════════════════════════════════ */
 
 export function Footer() {
   const currentYear = new Date().getFullYear()
+  const { t } = useLanguage()
+
+  const collectionLinks = [
+    { href: '/gallery', label: t('nav.gallery') },
+    { href: '/marketplace', label: t('nav.marketplace') },
+    { href: '/about', label: t('footer.links.ourStory') },
+    { href: '/contact', label: t('nav.contact') },
+  ]
+
+  const companyLinks = [
+    { href: '/about', label: t('footer.links.ourStory') },
+    { href: '/contact', label: t('footer.links.showroom') },
+    { href: '/contact', label: t('footer.links.customOrders') },
+    { href: '/about', label: t('footer.links.sustainability') },
+  ]
+
+  const legalLinks = [
+    { href: '#', label: t('footer.links.privacy') },
+    { href: '#', label: t('footer.links.terms') },
+    { href: '#', label: t('footer.links.cookie') },
+  ]
 
   return (
     <footer className="bg-ink border-t border-ink-border">
-      <div className="mx-auto w-full max-w-[1200px] px-6 py-16 sm:px-8 sm:py-20">
+      <div className="mx-auto w-full max-w-[1200px]" style={{ padding: '4rem 1.5rem 5rem 1.5rem' }}>
 
         {/* Main grid */}
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
 
           {/* Column 1 — Brand */}
           <div className="flex flex-col items-start">
-            <Link href="/" className="inline-flex items-center">
-              <span className="font-display text-[20px] font-bold tracking-[-0.5px]">
+            <Link href="/" className="inline-flex items-center group">
+              <span className="font-display text-[20px] font-bold tracking-[-0.5px] group-hover:text-primary transition-colors">
                 <span className="text-white">Maraki</span>
                 <span className="text-primary">Furniture</span>
               </span>
             </Link>
 
-            <p className="mt-4 font-sans text-[13px] text-white/40 leading-relaxed">
-              The modern platform for teams who build fast, iterate faster, and deliver exceptional experiences.
+            <p className="mt-4 font-sans text-[13px] text-white/50 leading-relaxed">
+              {t('footer.brandDesc')}
             </p>
 
-            <div className="mt-6 flex items-center gap-5">
+            <div className="mt-6 flex items-center gap-4">
               <Link
                 href="#"
-                className="text-white/30 transition-colors hover:text-white"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 text-white/40 transition-all hover:bg-primary hover:text-white hover:scale-110"
                 aria-label="Twitter"
               >
-                <TwitterIcon className="h-[18px] w-[18px]" />
+                <TwitterIcon className="h-[16px] w-[16px]" />
               </Link>
               <Link
                 href="#"
-                className="text-white/30 transition-colors hover:text-white"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 text-white/40 transition-all hover:bg-primary hover:text-white hover:scale-110"
                 aria-label="GitHub"
               >
-                <GithubIcon className="h-[18px] w-[18px]" />
+                <GithubIcon className="h-[16px] w-[16px]" />
               </Link>
               <Link
                 href="#"
-                className="text-white/30 transition-colors hover:text-white"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 text-white/40 transition-all hover:bg-primary hover:text-white hover:scale-110"
                 aria-label="LinkedIn"
               >
-                <LinkedInIcon className="h-[18px] w-[18px]" />
+                <LinkedInIcon className="h-[16px] w-[16px]" />
               </Link>
               <Link
                 href="#"
-                className="text-white/30 transition-colors hover:text-white"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white/5 text-white/40 transition-all hover:bg-primary hover:text-white hover:scale-110"
                 aria-label="YouTube"
               >
-                <YoutubeIcon className="h-[18px] w-[18px]" />
+                <YoutubeIcon className="h-[16px] w-[16px]" />
               </Link>
             </div>
           </div>
 
-          {/* Column 2 — Product */}
+          {/* Column 2 — Collections */}
           <div className="flex flex-col">
-            <h3 className="font-mono text-[10px] uppercase tracking-[4px] text-primary">
-              Product
+            <h3 className="font-mono text-[10px] uppercase tracking-[4px] text-primary font-semibold">
+              {t('footer.col1')}
             </h3>
-            <ul className="mt-6 flex flex-col gap-[10px]">
-              {productLinks.map((link) => (
+            <ul className="mt-6 flex flex-col gap-3">
+              {collectionLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="font-sans text-[14px] text-white/45 transition-colors hover:text-white/90"
+                    className="font-sans text-[14px] text-white/50 transition-all hover:text-white hover:translate-x-0.5 inline-block"
                   >
                     {link.label}
                   </Link>
@@ -136,15 +139,15 @@ export function Footer() {
 
           {/* Column 3 — Company */}
           <div className="flex flex-col">
-            <h3 className="font-mono text-[10px] uppercase tracking-[4px] text-primary">
-              Company
+            <h3 className="font-mono text-[10px] uppercase tracking-[4px] text-primary font-semibold">
+              {t('footer.col2')}
             </h3>
-            <ul className="mt-6 flex flex-col gap-[10px]">
+            <ul className="mt-6 flex flex-col gap-3">
               {companyLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="font-sans text-[14px] text-white/45 transition-colors hover:text-white/90"
+                    className="font-sans text-[14px] text-white/50 transition-all hover:text-white hover:translate-x-0.5 inline-block"
                   >
                     {link.label}
                   </Link>
@@ -155,15 +158,15 @@ export function Footer() {
 
           {/* Column 4 — Legal */}
           <div className="flex flex-col">
-            <h3 className="font-mono text-[10px] uppercase tracking-[4px] text-primary">
-              Legal
+            <h3 className="font-mono text-[10px] uppercase tracking-[4px] text-primary font-semibold">
+              {t('footer.col3')}
             </h3>
-            <ul className="mt-6 flex flex-col gap-[10px]">
+            <ul className="mt-6 flex flex-col gap-3">
               {legalLinks.map((link) => (
                 <li key={link.label}>
                   <Link
                     href={link.href}
-                    className="font-sans text-[14px] text-white/45 transition-colors hover:text-white/90"
+                    className="font-sans text-[14px] text-white/50 transition-all hover:text-white hover:translate-x-0.5 inline-block"
                   >
                     {link.label}
                   </Link>
@@ -174,12 +177,12 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-ink-border pt-8 sm:mt-20 sm:flex-row">
-          <p className="font-sans text-[12px] text-white/25 text-center sm:text-left">
-            © {currentYear} MarakiFurniture. All rights reserved.
+        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 sm:mt-20 sm:flex-row">
+          <p className="font-sans text-[12px] text-white/40 text-center sm:text-left">
+            © {currentYear} {t('footer.rights')}
           </p>
-          <p className="font-sans text-[12px] text-white/25 text-center sm:text-right">
-            Designed and Developed by <a href="https://www.linkedin.com/in/matiyas-zelalem/" target="_blank" rel="noopener noreferrer">Matiyas Zelalem</a>
+          <p className="font-sans text-[12px] text-white/40 text-center sm:text-right">
+            {t('footer.credits')} <a href="https://www.linkedin.com/in/matiyas-zelalem/" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">Matiyas Zelalem</a>
           </p>
         </div>
 

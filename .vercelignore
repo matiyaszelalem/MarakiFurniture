@@ -1,0 +1,13 @@
+node_modules
+.env
+.env.local
+.env.*.local
+.vscode
+*.log
+scripts/
+supabase/migrations/
+.DS_Store
+
+# Ignore local build artifacts
+.next
+out

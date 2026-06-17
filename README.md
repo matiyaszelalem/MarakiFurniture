@@ -1,83 +1,111 @@
-# UI Starter
+# Maraki Furniture
 
-A reusable Next.js (App Router) + Tailwind + shadcn/ui starter, extracted from
-a previous project's design system and genericized so it can be cloned as a
-starting point for new projects.
+Handcrafted Ethiopian furniture blending artistry and modern design. Built with
+Next.js (App Router), Tailwind CSS, and Supabase.
 
-## Status
-
-This is a work-in-progress build, going step by step:
-
-- [x] **Step 1 — Project skeleton.** `package.json`, Tailwind/PostCSS/TS
-      config, folder structure, base layout, and a token preview page.
-- [ ] Step 2 — Core UI components (button, input, label, card, sheet, skeleton)
-- [ ] Step 3 — App shell (loading, error, not-found, Logo placeholder)
-- [ ] Step 4 — Animation utilities (useGSAP hook + scroll reveal patterns)
-- [ ] Step 5 — Reusable marketing sections (Hero, HowItWorks, Pricing)
-- [ ] Step 6 — Style guide / kitchen sink page
-
-## Customizing for a new project
-
-Everything in this starter derives from two files:
-
-1. **`app/globals.css`** — all color tokens live in `:root` as HSL triples.
-   To rebrand, change `--primary`, `--primary-dark`, `--primary-light` (and
-   `--background`/`--foreground` if you want a different base palette).
-   Every component, utility class (`.btn-primary`, `.card-base`, etc.), and
-   shadcn primitive reads from these variables, so one edit recolors the
-   whole app. Opacity modifiers work natively — `bg-primary/20`,
-   `text-primary/40`, etc.
-
-2. **`app/layout.tsx`** — the three font roles (`fontSans`, `fontDisplay`,
-   `fontMono`) are loaded here via `next/font/google`. Swap the font choices
-   and the `--font-*` variable names carry through automatically via
-   `tailwind.config.ts`.
-
-## Token naming — mapped from the source project
-
-The original project used brand-specific names (`sienna`, `stone`,
-`offwhite`, etc.) for its palette. Those work great for that brand, but the
-names stop making sense the moment you pick a different brand color. This
-starter renames everything to semantic roles so the *names* stay valid across
-projects — only the *values* in `:root` change.
-
-| Original name | New token | Role |
-|---|---|---|
-| `sienna` | `primary` | Brand accent — the one color you'll change per project |
-| `sienna-dark` | `primary-dark` | Hover/active state of the accent |
-| `sienna-light` | `primary-light` | Lighter accent variant |
-| `sienna/[0.08]`, `sienna-subtle` | `primary/8`, `primary/10` (opacity modifiers) | Now works natively — no separate "subtle" variant needed |
-| `hover:shadow-sienna-glow` | `hover:shadow-glow` | Defined once in `tailwind.config.ts` |
-| `stone` | `foreground` | Primary text color (already identical to shadcn's `--foreground`) |
-| `stone-soft` | `muted-foreground` | Secondary text |
-| `stone-dim` | `subtle` (`text-subtle`) | Tertiary / faint text — new dedicated token |
-| `stone-border` | `border` | Already identical to shadcn's `--border` |
-| `offwhite` | `background` | Page background (already identical to shadcn's `--background`) |
-| `offwhite-dark` | `muted` | Secondary surface (input wells, nested panels) |
-| `danger` (button destructive variant) | `destructive` | Standard shadcn token |
-| `ink`, `ink-soft`, `ink-card`, `ink-border` | unchanged | Dark "inverted" section surfaces |
-| `success`, `warning` | unchanged | Status colors (values now defined in `:root`) |
-| *(new)* | `info` | New token (217 91% 60%) — was a hardcoded `#3B82F6` in the source Hero |
-
-Net effect: several previously-duplicated tokens (`stone`/`foreground`,
-`stone-border`/`border`, `offwhite`/`background`) are now unified into one,
-and the brand palette (`primary` family) is fully wired into shadcn's
-component classes — so shadcn primitives and custom marketing sections share
-one accent color instead of two parallel systems.
-
-## What was deliberately left out
-
-Business-logic dependencies from the source project (`@supabase/*`,
-`@react-email/components`, `resend`, `html5-qrcode`, `qrcode`, `recharts`,
-`slugify`) are not included — this starter is UI/design-system only. Add
-back per-project as needed.
-
-## Getting started
+## Quick start
 
 ```bash
 npm install
+cp .env.example .env.local   # fill in your Supabase credentials
 npm run dev
 ```
 
-Open `http://localhost:3000` — you should see the token preview page with
-color swatches, type roles, and the shared card/button utility classes.
+Open `http://localhost:3000`.
+
+## Project structure
+
+```
+app/
+  (admin)/admin/              # Admin dashboard (gated by Supabase auth + role)
+  (main)/                     # Public storefront pages
+  api/                        # Public API routes (GET products, testimonials, companies; POST contact)
+  auth/callback/               # Magic-link / OAuth callback
+components/
+  admin/                      # Dashboard-specific components (shell, table, forms)
+  landing/                    # Storefront sections (hero, features, contact, etc.)
+  ui/                         # Shared primitives (button, card, input, dialog, toast)
+lib/
+  supabase/                   # Client utilities (server, admin, browser, middleware)
+  hooks/                      # Data-fetching hooks (useProducts, useTestimonials, useCompanies)
+  context/                    # Language context (EN / AM)
+supabase/migrations/          # SQL schema files
+```
+
+## Key pages
+
+| Route | Description |
+|---|---|
+| `/` | Landing page |
+| `/gallery` | Product gallery |
+| `/marketplace` | Full storefront with filters & sort |
+| `/about` | About Maraki |
+| `/contact` | Contact form (saves to `messages` table) |
+| `/login` | Admin sign-in (magic link / Google OAuth) |
+| `/admin` | Dashboard overview |
+| `/admin/products` | Product catalog CRUD |
+| `/admin/testimonials` | Testimonial CRUD |
+| `/admin/messages` | Contact form inbox |
+
+## Database setup
+
+See [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) for full instructions.
+
+1. Create a Supabase project
+2. Copy `.env.example` → `.env.local` and fill in credentials
+3. Run `001_initial.sql` in the SQL Editor (products, testimonials, companies)
+4. Run `002_admin.sql` in the SQL Editor (profiles, messages, auth)
+5. Sign in at `/login` once, then promote yourself:
+   ```sql
+   UPDATE public.profiles SET role = 'admin' WHERE email = 'you@example.com';
+   ```
+
+## Design system
+
+Everything derives from two places:
+
+1. **`app/globals.css`** — HSL color tokens in `:root`. Rebrand by changing `--primary`, `--primary-dark`, `--primary-light`, and the background/foreground pair.
+2. **`app/layout.tsx`** — Three font roles (`fontSans`, `fontDisplay`, `fontMono`) plus custom Amharic fonts.
+
+Shared component classes in globals.css: `.btn-primary`, `.btn-ghost`, `.card-base`, `.card-dark`, `.section-heading-eyebrow`, `.section-heading-display`.
+
+## Tech stack
+
+- **Framework:** Next.js 16 (App Router, React 19)
+- **Styling:** Tailwind CSS + tailwindcss-animate
+- **UI primitives:** Radix UI (dialog, label, slot) + custom components
+- **Backend:** Supabase (Auth, Database with RLS)
+- **Forms:** React Hook Form + Zod validation
+- **Animation:** GSAP
+- **Icons:** Lucide React
+
+## Deploying to Vercel
+
+- **Prepare environment variables:** see [SUPABASE_SETUP.md](./SUPABASE_SETUP.md) and set the following in your Vercel project settings:
+  - `NEXT_PUBLIC_SUPABASE_URL`
+  - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - `SUPABASE_SERVICE_ROLE_KEY` (only for server-side operations; keep it secret)
+
+- **Recommended Node version:** `18.x` (declared in [package.json](./package.json)).
+
+- **Quick deploy:**
+
+```bash
+# push your repo to GitHub (or GitLab/Bitbucket) then on Vercel:
+# 1. Import Project → select this repository → Framework Preset: Next.js
+# 2. Add the environment variables above in Project Settings → Environment Variables
+# 3. Deploy (Vercel will run `npm install` then `npm run build`)
+```
+
+- **Local preview of production build:**
+
+```bash
+npm install
+npm run build
+npm start
+# open http://localhost:3000
+```
+
+- **Notes:**
+  - Do not commit `.env.local` or secrets to the repo. Use Vercel's dashboard to set secrets per environment.
+  - If you rely on Supabase migrations, run them in the Supabase dashboard (see [SUPABASE_SETUP.md](./SUPABASE_SETUP.md)).

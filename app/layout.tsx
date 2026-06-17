@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { Google_Sans, Funnel_Display, JetBrains_Mono } from "next/font/google";
+import { Google_Sans, Funnel_Display, JetBrains_Mono, Noto_Sans_Ethiopic } from "next/font/google";
+import { ViewTransitions } from "next-view-transitions";
+import { LanguageProvider } from "@/lib/context/LanguageContext";
+import { LanguageLayout } from "././LanguageLayout";
+import { Providers } from "./Providers";
 import "./globals.css";
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -7,6 +11,7 @@ import "./globals.css";
    - fontSans:    body text (font-sans / font-body)
    - fontDisplay: headings & display copy (font-display / font-heading)
    - fontMono:    eyebrows, labels, data (font-mono)
+   - Accent font could be used if necessary
    ───────────────────────────────────────────────────────────────────────── */
 const fontSans = Google_Sans({
   subsets: ["latin"],
@@ -28,12 +33,18 @@ const fontMono = JetBrains_Mono({
   display: "swap",
 });
 
+const fontEthiopic = Noto_Sans_Ethiopic({
+  subsets: ["ethiopic"],
+  variable: "--font-ethiopic",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: {
     default: "Maraki Furniture",
     template: "%s | Maraki Furniture",
   },
-  description: "Project description goes here.",
+  description: "Handcrafted Ethiopian furniture blending artistry and modern design.",
 };
 
 export default function RootLayout({
@@ -42,13 +53,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable}`}
-    >
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
-        {children}
-      </body>
-    </html>
+    <ViewTransitions>
+      <LanguageProvider>
+        <LanguageLayout
+          fontSansVar={fontSans.variable}
+          fontDisplayVar={fontDisplay.variable}
+          fontMonoVar={fontMono.variable}
+          fontEthiopicVar={fontEthiopic.variable}
+        >
+          <Providers>{children}</Providers>
+        </LanguageLayout>
+      </LanguageProvider>
+    </ViewTransitions>
   );
 }

@@ -1,12 +1,14 @@
 'use client'
 
 import { useRef } from 'react'
-import Link from 'next/link'
+import { Link } from 'next-view-transitions'
 import Image from 'next/image'
 import { useGSAP } from '@/lib/hooks/useGSAP'
+import { useLanguage } from '@/lib/context/LanguageContext'
 
 export function Hero() {
   const container = useRef<HTMLElement>(null)
+  const { t, language } = useLanguage()
 
   useGSAP(
     (gsap) => {
@@ -46,17 +48,12 @@ export function Hero() {
           '-=0.25'
         )
 
+      // (Removed old scroll indicator animation)
+
       // Navbar reveal
       gsap.fromTo('.navbar',
         { y: -16, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out', delay: 0.1 }
-      )
-
-      // Scroll indicator
-      tl.fromTo('.hero-scroll',
-        { opacity: 0 },
-        { opacity: 1, duration: 0.35 },
-        '-=0.20'
       )
 
       // Stat counters
@@ -80,6 +77,8 @@ export function Hero() {
     },
     []
   )
+
+  // Note: scroll indicator animation removed in favor of a minimal CSS animation
 
   return (
     <section ref={container} className="hero-section relative flex min-h-[100svh] w-full flex-col items-center justify-center overflow-hidden">
@@ -123,13 +122,15 @@ export function Hero() {
         }}
       />
 
-      {/* ─── Bottom fade into next section ─── */}
+      {/* ─── Sharp rounded bottom edge ─── */}
       <div
-        className="absolute inset-x-0 bottom-0 z-[3] h-48 pointer-events-none"
+        className="absolute inset-x-0 bottom-0 z-[3] h-24 pointer-events-none rounded-t-[40px] md:rounded-t-[60px]"
         style={{
-          background: 'linear-gradient(180deg, transparent 0%, hsl(var(--background) / 0.3) 40%, hsl(var(--background) / 0.6) 70%, hsl(var(--background)) 100%)'
+          background: 'hsl(var(--background))'
         }}
       />
+
+      {/* Scroll indicator removed per request */}
 
       {/* ─── Decorative particles / soft light ─── */}
       <div
@@ -147,30 +148,33 @@ export function Hero() {
         <div className="flex w-full flex-col items-center text-center lg:w-[65%] lg:items-start lg:text-left">
 
           <span className="hero-eyebrow mb-5 inline-block rounded-full border border-white/20 bg-white/[0.07] px-4 py-1.5 font-mono text-[10px] uppercase tracking-[4px] text-white/80 opacity-0 backdrop-blur-sm">
-            Crafted · Curated · Timeless
+            {t('hero.eyebrow')}
           </span>
 
-          <h1 className="hero-headline mb-5 font-display font-bold leading-[0.95] tracking-[-3px] text-white opacity-0" style={{ fontSize: 'clamp(38px, 6vw, 76px)' }}>
-            Furniture That<br />
-            Tells a Story<span className="text-primary">.</span>
+          <h1 className="hero-headline mb-5 font-display font-bold leading-[0.95] tracking-[-1px] text-white opacity-0" style={{ fontSize: 'clamp(38px, 6vw, 76px)' }}>
+            {language === 'am' ? (
+              <>ታሪክ የሚናገር<br />የቤት ዕቃዎች<span className="text-primary">።</span></>
+            ) : (
+              <>Furniture That<br />Tells a Story<span className="text-primary">.</span></>
+            )}
           </h1>
 
           <p className="hero-body mx-auto mb-8 max-w-[520px] font-sans text-[15px] leading-[1.8] text-white/65 opacity-0 sm:text-[17px] lg:mx-0">
-            Discover handcrafted pieces that blend Ethiopian artistry with modern design — transforming your space into a work of art.
+            {t('hero.body')}
           </p>
 
           <div className="hero-cta mb-10 flex flex-wrap items-center justify-center gap-3 opacity-0 lg:justify-start">
             <Link
-              href="/signup"
+              href="/marketplace"
               className="inline-flex items-center justify-center rounded-[6px] bg-primary px-7 py-3.5 font-sans text-[14px] font-semibold text-primary-foreground transition-all duration-200 hover:bg-primary-dark hover:shadow-glow hover:scale-[1.01] active:scale-[0.98]"
             >
-              Explore Collection
+              {t('hero.explore')}
             </Link>
             <Link
-              href="#features"
+              href="/about"
               className="inline-flex items-center justify-center rounded-[6px] border border-white/20 bg-white/[0.06] px-7 py-3.5 font-sans text-[14px] font-semibold text-white transition-all duration-200 backdrop-blur-sm hover:border-white/40 hover:bg-white/[0.12]"
             >
-              Our Craftsmanship →
+              {t('hero.craftsmanship')}
             </Link>
           </div>
 
@@ -178,31 +182,25 @@ export function Hero() {
           <div className="hero-stats grid grid-cols-2 gap-6 sm:flex sm:flex-wrap sm:justify-center sm:gap-x-10 lg:justify-start">
             <div className="flex flex-col items-center lg:items-start">
               <span className="font-display text-[28px] font-semibold text-white opacity-0 sm:text-[34px]" data-counter="10" data-suffix="K+">0</span>
-              <span className="font-mono text-[9px] uppercase tracking-[3px] text-white/40 opacity-0 sm:text-[10px]">Happy Homes</span>
+              <span className="font-mono text-[9px] uppercase tracking-[3px] text-white/40 opacity-0 sm:text-[10px]">{t('hero.stats.happyHomes')}</span>
             </div>
             <div className="hidden h-[40px] w-px bg-white/15 sm:block" />
             <div className="flex flex-col items-center lg:items-start">
               <span className="font-display text-[28px] font-semibold text-white opacity-0 sm:text-[34px]" data-counter="15" data-suffix="+">0</span>
-              <span className="font-mono text-[9px] uppercase tracking-[3px] text-white/40 opacity-0 sm:text-[10px]">Years Crafting</span>
+              <span className="font-mono text-[9px] uppercase tracking-[3px] text-white/40 opacity-0 sm:text-[10px]">{t('hero.stats.yearsCrafting')}</span>
             </div>
             <div className="hidden h-[40px] w-px bg-white/15 sm:block" />
             <div className="flex flex-col items-center lg:items-start">
               <span className="font-display text-[28px] font-semibold text-white opacity-0 sm:text-[34px]" data-counter="500" data-suffix="+">0</span>
-              <span className="font-mono text-[9px] uppercase tracking-[3px] text-white/40 opacity-0 sm:text-[10px]">Unique Designs</span>
+              <span className="font-mono text-[9px] uppercase tracking-[3px] text-white/40 opacity-0 sm:text-[10px]">{t('hero.stats.uniqueDesigns')}</span>
             </div>
             <div className="hidden h-[40px] w-px bg-white/15 sm:block" />
             <div className="flex flex-col items-center lg:items-start">
               <span className="font-display text-[28px] font-semibold text-white opacity-0 sm:text-[34px]" data-counter="24" data-suffix="/7">0</span>
-              <span className="font-mono text-[9px] uppercase tracking-[3px] text-white/40 opacity-0 sm:text-[10px]">Support</span>
+              <span className="font-mono text-[9px] uppercase tracking-[3px] text-white/40 opacity-0 sm:text-[10px]">{t('hero.stats.support')}</span>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Scroll indicator */}
-      <div className="hero-scroll absolute bottom-[28px] left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 opacity-0 z-20">
-        <div className="h-[40px] w-px animate-pulse bg-white/50" />
-        <span className="font-mono text-[8px] uppercase tracking-[3px]">Scroll</span>
       </div>
     </section>
   )

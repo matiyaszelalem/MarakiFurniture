@@ -74,11 +74,14 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
-        body: ["var(--font-sans)", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
-        heading: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+        sans: ["var(--font-sans)", "var(--font-ethiopic)", "system-ui", "sans-serif"],
+        body: ["var(--font-sans)", "var(--font-ethiopic)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-ethiopic)", "var(--font-sans)", "sans-serif"],
+        heading: ["var(--font-display)", "var(--font-ethiopic)", "var(--font-sans)", "sans-serif"],
         mono: ["var(--font-mono)", "monospace"],
+        amharic: ["'Google Sans'", "var(--font-sans)", "sans-serif"],
+        amharicDisplay: ["'Zemenay'", "var(--font-display)", "sans-serif"],
+        amharicMono: ["'Meaza'", "var(--font-mono)", "monospace"],
       },
       boxShadow: {
         glow: "0 4px 20px hsl(var(--primary) / 0.25)",
