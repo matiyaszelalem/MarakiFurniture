@@ -5,6 +5,7 @@ import { Upload, Loader2, Trash2, ImageIcon } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { useToast } from "@/components/ui/toast"
 import { cn } from "@/lib/utils"
+import { compressImageFile } from "@/lib/imageUtils"
 
 interface ProductImageUploadProps {
   /** Existing image URL (edit mode) — rendered as the preview. */
@@ -29,6 +30,8 @@ export function ProductImageUpload({
     initialImageUrl ?? null
   )
   const [uploading, setUploading] = useState(false)
+  const [originalSize, setOriginalSize] = useState<number | null>(null)
+  const [compressedSize, setCompressedSize] = useState<number | null>(null)
   const { toast } = useToast()
 
   const handleFile = async (file: File | undefined) => {
@@ -43,7 +46,20 @@ export function ProductImageUpload({
       })
       return
     }
-    if (file.size > 5 * 1024 * 1024) {
+    // Compress image client-side to reduce upload size and improve load times
+    setOriginalSize(file.size)
+    let toUpload: File = file
+    try {
+      const compressed = await compressImageFile(file)
+      toUpload = compressed
+      setCompressedSize(compressed.size)
+    } catch (e) {
+      // If compression fails, fall back to original file
+      toUpload = file
+      setCompressedSize(file.size)
+    }
+
+    if (toUpload.size > 5 * 1024 * 1024) {
       toast({
         title: "File too large",
         description: "Maximum image size is 5 MB.",
@@ -55,17 +71,17 @@ export function ProductImageUpload({
     setUploading(true)
     try {
       const supabase = createClient()
-      const ext = file.name.split(".").pop()?.toLowerCase() || "jpg"
+      const ext = toUpload.name.split(".").pop()?.toLowerCase() || "jpg"
       const safePrefix =
         uploadPathPrefix.replace(/[^a-zA-Z0-9-_]/g, "") || "new"
       const path = `${safePrefix}-${Date.now()}.${ext}`
 
       const { error } = await supabase.storage
         .from("product-images")
-        .upload(path, file, {
+        .upload(path, toUpload, {
           cacheControl: "3600",
           upsert: false,
-          contentType: file.type,
+          contentType: toUpload.type,
         })
 
       if (error) throw error
@@ -75,6 +91,15 @@ export function ProductImageUpload({
         .getPublicUrl(path)
 
       setImageUrl(pub.publicUrl)
+      // Show size delta toast
+      if (originalSize && compressedSize) {
+        const beforeKB = Math.round(originalSize / 102.4) / 10
+        const afterKB = Math.round(compressedSize / 102.4) / 10
+        toast({
+          title: 'Image compressed',
+          description: `Saved ${beforeKB - afterKB} KB (${beforeKB} → ${afterKB} KB)`,
+        })
+      }
       toast({
         title: "Image uploaded",
         description: "The product photo is ready to save.",
