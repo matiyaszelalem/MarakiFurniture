@@ -86,7 +86,7 @@ Shared component classes in globals.css: `.btn-primary`, `.btn-ghost`, `.card-ba
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
   - `SUPABASE_SERVICE_ROLE_KEY` (only for server-side operations; keep it secret)
 
-- **Recommended Node version:** `18.x` (declared in [package.json](./package.json)).
+- **Recommended Node version:** `24.x` (declared in [package.json](./package.json)).
 
 - **Quick deploy:**
 
