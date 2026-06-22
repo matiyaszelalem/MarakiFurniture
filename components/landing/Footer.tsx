@@ -182,7 +182,7 @@ export function Footer() {
             © {currentYear} {t('footer.rights')}
           </p>
           <p className="font-sans text-[12px] text-white/40 text-center sm:text-right">
-            {t('footer.credits')} <a href="https://www.linkedin.com/in/matiyas-zelalem/" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">Matiyas Zelalem</a>
+            {t('footer.credits')} <a href="https://esetcreatives.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 transition-colors">ESET Creatives</a>
           </p>
         </div>
 
